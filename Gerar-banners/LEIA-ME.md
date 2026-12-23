@@ -1,0 +1,124 @@
+# Painel de Banners para a Assembleia de Deus
+
+Site estático, sem servidor e sem cadastro. A pessoa escolhe um dos 52 modelos, troca os textos e
+baixa o banner em alta resolução. São 30 modelos com fotos, refeitos a partir das artes da pasta `referencias/`, e 22 com cenas
+realistas, sem pessoas. Todos saem no tamanho do status, do feed e quadrado. As fotos ficam no aparelho.
+
+## Como abrir
+
+- **No computador:** dois cliques em `index.html`. Tudo funciona. A única diferença é que a tela para por
+  alguns segundos enquanto o fundo de cada foto é retirado.
+- **Sem essa pausa:** use `iniciar.bat` (precisa do Python). Ele abre o mesmo site em http://localhost:8080.
+- **No celular ou para outras pessoas:** publique a pasta em uma hospedagem de site estático
+  (Netlify, Vercel, Cloudflare Pages, GitHub Pages). Não há nada para configurar.
+
+As pastas `design/` e `referencias/` são material de criação. O site não usa nenhuma das duas, então
+não precisam ser publicadas.
+
+## O que cada arquivo faz
+
+| Arquivo | Função |
+|---|---|
+| `index.html`, `css/app.css` | Estrutura e visual das telas |
+| `js/app.js` | Telas: vitrine, modelos, dados da igreja, edição, conferência e download |
+| `js/palco3d.js` | Vitrine 3D do topo (WebGL, sem biblioteca). Sem 3D no aparelho, entra uma versão mais simples |
+| `js/engine.js` | Motor que desenha o banner em camadas: fundo, textos, pessoas e efeitos |
+| `js/core.js` | Campos do formulário e peças de desenho usadas por vários modelos |
+| `js/fotos1.js`, `fotos2.js`, `fotos3.js` | Os 30 modelos com fotos |
+| `js/moldes.js` | Lugar e tamanho exatos de cada pessoa em cada modelo, medidos nas artes de referência |
+| `js/gente.js` | Encaixa a foto enviada no molde, desenha os títulos e ajusta o banner ao feed e ao quadrado |
+| `js/rosto.js` | Acha o rosto na foto, no próprio aparelho e sem internet (pico.js, licença MIT) |
+| `js/enfeites.js` | Nome da igreja com o símbolo e peças de letra usadas por vários modelos |
+| `js/templates4.js`, `templates5.js` | Os 22 modelos com cenas realistas, sem pessoas |
+| `js/cenas.js` | Carrega as imagens, aplica a cor escolhida, as letras do título e o encaixe dos textos |
+| `js/desenhos.js` | Linha de data e hora, símbolos e itens que a pessoa adiciona |
+| `assets/fontes/` | As letras, guardadas junto do site (licença OFL, ver `CREDITOS.md` da pasta) |
+| `assets/cenas/` | As imagens: `nome.webp` (editor e arquivo final), `nome-p.webp` (galeria) e as cópias `.js`, usadas só com dois cliques |
+| `js/cutout.js` | Retirada do fundo da foto no próprio aparelho (@imgly/background-removal) |
+| `js/rascunhos.js` | Guarda os banners em andamento no navegador |
+| `js/util.js` | Cores, contraste e datas |
+
+## O que fica guardado no navegador
+
+Nome, endereço e logo da igreja, favoritos, últimos modelos abertos e rascunhos com fotos, itens adicionados e textos escondidos. Tudo fica só naquele
+navegador. Limpar os dados do site apaga essas informações.
+
+## Tirar e pôr itens no banner
+
+- **Tirar:** o botão de olho ao lado de cada campo esconde aquele texto só naquele banner. O que foi escrito não se perde.
+- **Pôr:** em Textos, "Adicionar ao banner" traz frase, selo e símbolo. A pessoa arrasta no banner, muda cor, tamanho e giro.
+- **Trocar de versão:** 19 modelos com fotos têm uma versão sem pessoas, e o botão leva os textos junto.
+
+## Foto no lugar certo
+
+Ao receber uma foto, o painel tira o fundo, acha o rosto e coloca esse rosto no mesmo ponto e no mesmo tamanho da pessoa do modelo.
+Foto de casal ou de equipe ocupa o espaço do grupo inteiro. Se quiser outro enquadramento, arraste a pessoa no banner ou use os botões de tamanho.
+Foto da cintura para cima encaixa melhor: retrato só do rosto deixa a parte de baixo do banner sem corpo.
+
+## Nome e símbolo da igreja
+
+Sem logo, o nome sai com uma Bíblia e uma chama ao lado, desenhadas para este projeto. Em "Minha igreja" dá para enviar a logo ou desligar o símbolo.
+
+## Letra do título
+
+Nos modelos sem pessoas, a última etapa traz "Letra do título": Forte, Clássica, Elegante e Moderna. As quatro ficam em `VOZES`, em `js/cenas.js`.
+
+## Criar ou ajustar um modelo
+
+1. Copie um bloco `T({...})` em `js/fotos*.js` ou `js/templates*.js` e troque o `id` e o `name`.
+2. Em `cat`, coloque as categorias. Os filtros da tela inicial são montados a partir delas.
+3. Em `quando`, diga o dia do culto: `dom`, `seg`, `ter`, `qua`, `qui`, `sex`, `sab`, `natal` ou `virada`.
+   A data sugerida e os atalhos de data saem daí. Sem `quando`, vale domingo.
+4. Em `draw(r)`, desenhe na ordem das camadas, em uma folha de 1080 por 1920. O formulário mostra só os
+   campos que o desenho usa.
+
+Só nos modelos com fotos:
+
+- `z` diz a altura de cada parte no 9:16 (`topo`, `titulo`, `pe`). No feed e no quadrado, o painel encolhe e reposiciona cada parte sem cobrir os rostos.
+- `r.zona('titulo', () => {...})` desenha uma parte. `r.gente(['p2', 'p1'])` desenha as pessoas, de trás para a frente.
+- `some: [y0, y1]` em cada foto é a faixa em que o corpo desaparece atrás do título.
+- `grupo: true` é para foto de casal ou de equipe.
+- `r.bloco(texto, [x0, y0, x1, y1], {...})` faz o título preencher exatamente aquela caixa.
+
+Só nos modelos sem pessoas:
+
+- `cena: 'nome'` diz qual imagem de `assets/cenas/` o modelo usa. A imagem é quadrada; o banner mostra o miolo dela no status e ela inteira no quadrado.
+- `r.cena('nome', { dx, dy, zoom, tom, guarda })` desenha o fundo. `dx` e `dy` deslocam a imagem, `tom` é a força da cor que a
+  pessoa escolhe e `guarda` marca o objeto que mantém a cor real.
+- `r.sombra(de, até, força)` escurece uma faixa para o texto ficar legível. Os valores são frações da altura.
+- `r.kit({...}).pilha([...])` empilha título, frase e data com o respiro certo e encolhe tudo junto se não couber.
+- `base: 'id'` liga o modelo à versão com fotos. `antes` guarda as cores da versão anterior, para os rascunhos antigos.
+- `oculto: ['campo']` deixa um texto opcional fora do banner até a pessoa colocar. Vale para qualquer modelo.
+
+`livre: true`, presente em todos, faz o modelo se redesenhar em cada formato. A altura vem em `r.H`: 1920 no status, 1350 no feed e 1080 no quadrado.
+
+Regras que o motor já aplica:
+
+- `U.ajusta(cor, fundo, 4.5)` clareia ou escurece uma cor até o texto ficar legível. Use sempre que a cor
+  principal puder ser trocada.
+- Nome ou endereço comprido passa para duas ou três linhas antes de ficar pequeno. `cresce: 'cima'` ou
+  `cresce: 'baixo'` diz para que lado há espaço.
+- Se mesmo assim o texto ficar difícil de ler, a tela avisa embaixo do campo e antes de baixar.
+
+## Internet
+
+As letras já vêm com o site. Na primeira foto, o navegador baixa o programa que tira o fundo
+(cerca de 55 MB, jsDelivr e IMG.LY). Depois ele fica guardado. Sem internet, o banner usa a foto inteira, com a borda suave.
+
+## Licença do recorte de fundo
+
+O programa que tira o fundo (`@imgly/background-removal`) usa a licença AGPL 3.0. Para uso próprio não muda nada.
+Se o site for vendido ou virar produto fechado, confira a licença antes ou contrate a versão comercial da IMG.LY.
+
+## Cenas realistas
+
+As imagens de `assets/cenas/` foram modeladas e renderizadas em 3D (Blender) para este projeto. Não são fotos de banco nem
+cópia de trabalho de outra pessoa. As texturas e a iluminação vieram de acervos livres, listados em `assets/cenas/CREDITOS.md`.
+
+Para trocar uma cena por uma foto da igreja: salve a foto quadrada, com 1440 por 1440, em `.webp` e com o mesmo nome. Faça outra com
+800 por 800 e o nome terminando em `-p`. Para abrir com dois cliques, o arquivo `.js` de mesmo nome também precisa ser refeito.
+
+## Pessoas de exemplo
+
+As pessoas que aparecem antes do envio das fotos saíram das artes da pasta `referencias/`, marcadas como feitas com IA.
+Elas aparecem só na prévia, nunca no arquivo baixado. A origem de cada imagem está em `assets/cenas/CREDITOS.md`.

@@ -1,0 +1,63 @@
+{
+ "/onnxruntime-web/ort-wasm-simd.wasm": {
+  "chunks": [
+   {
+    "hash": "motor.wasm",
+    "offsets": [
+     0,
+     10595041
+    ]
+   }
+  ],
+  "size": 10595041,
+  "mime": "application/wasm"
+ },
+ "/models/isnet_quint8": {
+  "chunks": [
+   {
+    "hash": "modelo1.wasm",
+    "offsets": [
+     0,
+     8388608
+    ]
+   },
+   {
+    "hash": "modelo2.wasm",
+    "offsets": [
+     8388608,
+     16777216
+    ]
+   },
+   {
+    "hash": "modelo3.wasm",
+    "offsets": [
+     16777216,
+     25165824
+    ]
+   },
+   {
+    "hash": "modelo4.wasm",
+    "offsets": [
+     25165824,
+     33554432
+    ]
+   },
+   {
+    "hash": "modelo5.wasm",
+    "offsets": [
+     33554432,
+     41943040
+    ]
+   },
+   {
+    "hash": "modelo6.wasm",
+    "offsets": [
+     41943040,
+     44342436
+    ]
+   }
+  ],
+  "size": 44342436,
+  "mime": "application/octet-steam"
+ }
+}

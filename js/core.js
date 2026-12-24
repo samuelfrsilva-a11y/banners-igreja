@@ -82,7 +82,7 @@
     }
     g.globalAlpha = a == null ? 1 : a;
     g.font = `700 ${R * 0.28}px "Cinzel", serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText('N', x, y - R * 1.3);
+    Engine.escreve(g, 'fill', 'N', x, y - R * 1.3);
     g.restore();
   }
 

@@ -156,6 +156,32 @@
     for (let i = 0; i <= 8; i++) { const t = i / 8; gr.addColorStop(t, `rgba(0,0,0,${(t * t * (3 - 2 * t)).toFixed(3)})`); }
   }
 
+  /* ---------- letras lisas em qualquer computador ----------
+     Em alguns computadores a suavização de letras do Windows está desligada, e o navegador desenha o texto com degraus,
+     tanto na tela quanto no arquivo baixado. Nesse caso o texto é desenhado maior e reduzido, o que devolve a borda lisa. */
+  let LISA = null;
+  function letraLisa() {
+    if (LISA != null) return LISA;
+    try {
+      const c = mk(64, 48), g = c.getContext('2d', { willReadFrequently: true }); g.font = '700 36px sans-serif'; g.fillText('SOe', 2, 38);
+      const d = g.getImageData(0, 0, 64, 48).data; let meio = 0, tinta = 0;
+      for (let i = 3; i < d.length; i += 4) if (d[i]) { tinta++; if (d[i] > 12 && d[i] < 243) meio++; }
+      LISA = !tinta || meio / tinta > 0.04;
+    } catch (e) { LISA = true; }
+    return LISA;
+  }
+  function escreve(g, modo, txt, x, y) {
+    const M = g.getTransform(), e = Math.max(Math.hypot(M.a, M.b), Math.hypot(M.c, M.d)), tam = parseFloat((/([\d.]+)px/.exec(g.font) || [0, 40])[1]), z = letraLisa() ? 1 : tam * e > 160 ? 3 : 4;
+    if (z <= 1 || !txt) { g[modo + 'Text'](txt, x, y); return; }
+    const m = g.measureText(txt), f = (modo === 'stroke' ? g.lineWidth : 0) + tam * 0.12, a = m.actualBoundingBoxLeft + f, b = m.actualBoundingBoxRight + f, c = m.actualBoundingBoxAscent + f, d = m.actualBoundingBoxDescent + f;
+    const k = Math.min(e * z, 12000 / (a + b), Math.sqrt(24e6 / ((a + b) * (c + d)))), T = mk((a + b) * k, (c + d) * k), q = T.getContext('2d');
+    q.setTransform(T.width / (a + b), 0, 0, T.height / (c + d), 0, 0); q.translate(a - x, c - y);
+    q.font = g.font; q.textAlign = g.textAlign; q.textBaseline = g.textBaseline; q.lineJoin = g.lineJoin; q.miterLimit = g.miterLimit; q.lineWidth = g.lineWidth; q.fillStyle = g.fillStyle; q.strokeStyle = g.strokeStyle;
+    try { q.letterSpacing = g.letterSpacing; q.fontKerning = g.fontKerning; q.textRendering = g.textRendering; } catch (er) { /* sem suporte */ }
+    q[modo + 'Text'](txt, x, y);
+    g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(T, x - a, y - c, a + b, c + d); g.restore();
+  }
+
   class R {
     constructor(ctx, tpl, st, s, alt) {
       this.ctx = ctx; this.tpl = tpl; this.st = st; this.s = s;
@@ -407,7 +433,7 @@
       this.fontes.add(`${o.style || 'normal'} ${o.weight || 700} 48px "${o.font || 'Montserrat'}"`);
       g.save();
       g.font = `${o.style || 'normal'} ${o.weight || 700} ${o.size}px "${o.font || 'Montserrat'}", sans-serif`;
-      try { g.letterSpacing = (o.ls || 0) + 'px'; } catch (e) { /* sem suporte */ }
+      try { g.textRendering = 'geometricPrecision'; g.letterSpacing = (o.ls || 0) + 'px'; } catch (e) { /* sem suporte */ }
       const w = g.measureText(o.upper ? String(str).toUpperCase() : String(str)).width;
       g.restore();
       return w;
@@ -427,7 +453,7 @@
       g.save();
       const setF = (sz) => {
         g.font = `${sty} ${wt} ${sz}px "${fam}", sans-serif`;
-        try { g.letterSpacing = (ls * sz) / o.size + 'px'; } catch (e) { /* sem suporte */ }
+        try { g.textRendering = 'geometricPrecision'; g.letterSpacing = (ls * sz) / o.size + 'px'; } catch (e) { /* sem suporte */ }
       };
       const wrap = (sz, max) => {
         setF(sz);
@@ -532,23 +558,23 @@
           g.shadowColor = o.shadow.c; g.shadowBlur = (o.shadow.b || 0) * this.s;
           g.shadowOffsetX = (o.shadow.x || 0) * this.s; g.shadowOffsetY = (o.shadow.y || 0) * this.s;
           g.fillStyle = o.shadow.c;
-          g.fillText(l, dx, ly);
+          escreve(g, 'fill', l, dx, ly);
           g.restore();
         }
         if (o.stroke) {
           g.save();
           g.lineJoin = 'round'; g.miterLimit = 2;
           g.lineWidth = o.stroke.w * 2; g.strokeStyle = o.stroke.c;
-          g.strokeText(l, dx, ly);
+          escreve(g, 'stroke', l, dx, ly);
           g.restore();
         }
         if (o.line) {
           g.save();
           g.lineJoin = 'round'; g.lineWidth = o.line.w; g.strokeStyle = o.line.c;
-          g.strokeText(l, dx, ly);
+          escreve(g, 'stroke', l, dx, ly);
           g.restore();
         }
-        if (!o.noFill) { g.fillStyle = fill; g.fillText(l, dx, ly); }
+        if (!o.noFill) { g.fillStyle = fill; escreve(g, 'fill', l, dx, ly); }
       });
       g.restore();
       return { x: o.x, y: o.y, w: wmax, h: bh, size, lines: n };
@@ -857,5 +883,5 @@
     return out;
   }
 
-  window.Engine = { R, headMetrics, BW, BH, FORMATS, alturaDe, renderTemplate, arte, compose, loadSheet, sondar, fontesProntas, trimCanvas, mk, blurCanvas, rrPath, grayscale, duotone };
+  window.Engine = { R, escreve, letraLisa, headMetrics, BW, BH, FORMATS, alturaDe, renderTemplate, arte, compose, loadSheet, sondar, fontesProntas, trimCanvas, mk, blurCanvas, rrPath, grayscale, duotone };
 })();

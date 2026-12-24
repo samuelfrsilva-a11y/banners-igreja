@@ -67,6 +67,8 @@
       const k = lim((livre - folga + sobe) / (queixo - alto), 0.5, 1), dy = base - folga - queixo * k;
       out.gente = { k, dx: 0, dy };
     }
+    /* texto alinhado à esquerda: a margem continua a mesma depois de encolher */
+    if (z.esq) ['topo', 'titulo', 'pe'].forEach((n) => { const q = out[n]; if (q) q.dx = z.esq - (BW / 2 * (1 - q.k) + z.esq * q.k); });
     /* o corpo some na mesma distância do título que no 9:16 */
     const passo = (n) => fixo[n] && Array.isArray(fixo[n]) ? { k: fixo[n][0], dx: fixo[n][1], dy: fixo[n][2] } : out[n];
     const tt = z.titulo && passo('titulo'), gg = passo('gente');
@@ -191,9 +193,12 @@
     const k = font + weight;
     if (altura.has(k)) return altura.get(k);
     const g = r.ctx; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.font = `${weight} 200px "${font}"`; const a = g.measureText('H').actualBoundingBoxAscent / 200; g.restore();
-    if (document.fonts.check(`${weight} 48px "${font}"`)) altura.set(k, a || 0.7);
+    /* só guarda a medida depois que a letra chegou; antes disso o navegador mede uma letra provisória */
+    let veio = false; document.fonts.forEach((f) => { if (f.status === 'loaded' && f.family.replace(/["']/g, '') === font) veio = true; });
+    if (veio) altura.set(k, a || 0.7);
     return a || 0.7;
   }
+  R.prototype.capDe = function (font, weight) { return capDe(this, font, weight || 400); };
   /* preenche uma caixa com o texto: [x0, y0 (topo da maiúscula), x1, y1 (base)].
      A largura se ajusta dentro do limite; texto comprido demais diminui por igual, sem deformar */
   R.prototype.bloco = function (str, cx, o) {
@@ -201,7 +206,7 @@
     str = o.upper === false ? String(str) : String(str).toUpperCase();
     const g = this.ctx, [x0, y0, x1, y1] = cx, w = x1 - x0, h = y1 - y0, wt = o.weight || 400, cap = capDe(this, o.font, wt), al = o.align || 'center';
     let size = h / cap; const nat = this.measure(str, { font: o.font, weight: wt, size, ls: (o.ls || 0) * size, upper: false });
-    let kx = w / nat; const mn = o.min || 0.78, mx = o.max || 1.12;
+    let kx = w / nat; const mn = 0.95, mx = 1.05; /* a letra fica na proporção em que foi desenhada: no máximo 5% de ajuste */
     if (kx > mx) kx = mx; else if (kx < mn) { size *= kx / mn; kx = mn; }
     const hh = size * cap, larg = this.measure(str, { font: o.font, weight: wt, size, ls: (o.ls || 0) * size, upper: false }) * kx;
     const X = al === 'left' ? x0 : al === 'right' ? x1 : (x0 + x1) / 2, Y = o.apoio === 'topo' ? y0 + hh / 2 : o.apoio === 'meio' ? (y0 + y1) / 2 : y1 - hh / 2;

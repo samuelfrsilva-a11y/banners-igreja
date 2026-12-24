@@ -55,7 +55,7 @@
     draw(r) {
       const f = forma(r), u = U_(f), H = f.H, cor = r.realce('#ffe0a6');
       r.cena('montes', { dy: por(f, 0.03, 0.05, 0.05), tom: 0.52 });
-      r.sombra(0.52, 0.19, 0.76, r.outraCor() ? r.escuro(12) : '#26294a'); r.sombra(0.7, 0.93, 0.82, r.outraCor() ? r.escuro(6) : '#160b10');
+      r.sombra(0.54, 0.2, 0.84, r.outraCor() ? r.escuro(12) : '#26294a'); r.sombra(0.7, 0.93, 0.82, r.outraCor() ? r.escuro(6) : '#160b10');
       const K = r.kit({ w: 940 });
       K.pilha([K.titulo('titulo', 176 * u, { voz: 'forte' }), K.titulo('sub', 54 * u, { voz: 'cursiva', cor, gap: 36 * u }), K.texto('frase', 40 * u, { gap: 48 * u, linhas: 2, w: 760, peso: 500 })], { y: H * por(f, 0.09, 0.07, 0.06), h: H * por(f, 0.26, 0.27, 0.28) });
       const B = r.kit({ w: 940 });

@@ -565,3 +565,6 @@ body.editando .aviso button:hover { background: var(--folha-clara); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* computador com a suavização de letras desligada: uma sombra mínima amacia os degraus do texto */
+.sem-suave body * { text-shadow: 0 0 .9px currentColor; }

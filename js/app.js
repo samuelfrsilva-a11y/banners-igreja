@@ -9,6 +9,7 @@
   const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const limita = (v, a, b) => Math.max(a, Math.min(b, v));
   const novo = (tag, classe, conteudo) => { const e = document.createElement(tag); if (classe) e.className = classe; if (conteudo != null) e.innerHTML = conteudo; return e; };
+  if (!Engine.letraLisa()) document.documentElement.classList.add('sem-suave');
   const tem = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const guarda = {
     ler(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },

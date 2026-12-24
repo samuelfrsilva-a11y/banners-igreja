@@ -1,6 +1,6 @@
 /* Recorte de fundo no próprio aparelho (modelo open source @imgly/background-removal, roda no navegador) */
 (function () {
-  const FONTE = new URL('recorte/bg.mjs', document.baseURI).href; // na prévia, o programa e o modelo vêm junto com a página
+  const FONTE = 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm';
   let lib = null, falhas = 0;
   /* se a internet cair no meio, a próxima tentativa baixa de novo em vez de repetir o erro */
   function load() {
@@ -16,7 +16,6 @@
     const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
     let modelo = 0, motor = 0;
     const out = await fn(blob, {
-      publicPath: new URL('recorte/', document.baseURI).href,
       model: 'isnet_quint8',
       output: { format: 'image/png' },
       // aberto com dois cliques (file://), o navegador não deixa trabalhar em segundo plano: faz na própria página

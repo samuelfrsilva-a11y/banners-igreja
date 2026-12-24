@@ -68,7 +68,7 @@
     const tpl = TEMPLATES.find((t) => t.id === id) || {}, antes = tpl.antes || {}; // o que era padrão na versão anterior do modelo não conta como escolha da pessoa
     Object.entries(antes).forEach(([k, v]) => { if (k !== 'color' && reg.vals[k] === v) st.vals[k] = tpl.fields.find((f) => f.id === k).def; });
     if (reg.vals.igreja === 'Comunidade Rocha Viva') st.vals.igreja = F.igreja.def; // nome de exemplo da versão anterior
-    if (reg.color && reg.color !== antes.color) st.color = reg.color;
+    if (reg.color && ![].concat(antes.color).includes(reg.color)) st.color = reg.color;
     if (reg.letra) st.letra = reg.letra;
     if (reg.oculto) st.oculto = reg.oculto.slice();
     if (reg.extras) st.extras = reg.extras.map((e) => Object.assign({}, e));

@@ -67,6 +67,7 @@
   };
   /* escurece (ou clareia) do ponto a ao ponto b, em fração da altura, sem borda visível */
   R.prototype.sombra = function (a, b, forca, cor) {
+    const as = this.folgaSelo; if (as && as.topo && b < a && !this.tpl.z) { const d = as.topo / this.H; a = Math.min(0.78, a + d * 0.9); b = Math.min(0.5, b + d); } // o texto desceu por causa do selo: a sombra desce junto
     const H = this.H, c = cor || this.escuro(4), ps = [];
     for (let i = 0; i <= 10; i++) { const t = i / 10; ps.push([t, U.rgba(c, forca * (t * t * (3 - 2 * t)))]); }
     /* um retângulo só: depois de b o gradiente continua na força máxima até a borda */
@@ -75,7 +76,7 @@
 
   /* ---------- letras do título: quatro vozes, a pessoa pode trocar no editor ---------- */
   const VOZES = {
-    forte: { nome: 'Forte', font: 'AD Compacta', weight: 400, upper: true, cap: 1.147, lh: 1.2, k: 1.36, ls: 0.014 },
+    forte: { nome: 'Forte', font: 'Anton', weight: 400, upper: true, cap: 0.862, lh: 0.96, k: 1.14, ls: 0.004 },
     elegante: { nome: 'Elegante', font: 'Gloock', weight: 400, upper: false, cap: 0.75, lh: 1.02, k: 1.1, ls: -0.012 },
     classica: { nome: 'Clássica', font: 'Cinzel', weight: 600, upper: true, cap: 0.7, lh: 1.04, k: 0.9, ls: 0.01 },
     moderna: { nome: 'Moderna', font: 'Montserrat', weight: 800, upper: true, cap: 0.7, lh: 1.0, k: 0.86, ls: -0.03 },
@@ -101,7 +102,7 @@
     });
     const K = {
       titulo(id, alt, o) {
-        o = o || {}; const v = r.voz(o.voz), str = val(id), s = v.upper ? str.toUpperCase() : str, acento = /\s\S*[ÁÉÍÓÚÂÊÔÃÕ]/.test(s) ? (v.font === 'AD Compacta' ? 0.16 : 0.1) : 0;
+        o = o || {}; const v = r.voz(o.voz), str = val(id), s = v.upper ? str.toUpperCase() : str, acento = /\s\S*[ÁÉÍÓÚÂÊÔÃÕ]/.test(s) ? (v.font === 'Anton' ? 0.17 : 0.1) : 0;
         const sobe = v.upper && /^\S*[ÁÉÍÓÚÂÊÔÃÕ]/.test(s) ? 0.2 * alt : 0;
         return txt(str, o.campo || id, (k) => { const size = (alt * v.k * k) / v.cap; return Object.assign({ font: v.font, weight: v.weight, upper: v.upper, cap: v.cap, lh: v.lh + acento, size, ls: v.ls * size, lines: 1, min: size * 0.4 }, o.linhas ? { lines: o.linhas } : {}, o.cor ? { color: o.cor } : {}, o.grad ? { grad: o.grad } : {}, o.w ? { w: o.w } : {}, o.mais || {}); }, (o.gap == null ? 40 : o.gap) + sobe);
       },
@@ -125,6 +126,7 @@
     };
     /* o: y (px), ancora 'top' | 'mid' | 'bot', h: altura máxima (encolhe tudo por igual se passar) */
     K.pilha = (itens, o) => {
+      const as = r.folgaSelo; if (as && as.topo && !o.ancora && o.y < r.H * 0.2) o = Object.assign({}, o, { y: o.y + as.topo, h: o.h && Math.max(o.h * 0.76, o.h - as.topo) }); // abre espaço para o selo da igreja
       let k = 1, l, total;
       for (let i = 0; i < 6; i++) {
         l = itens.filter(Boolean).map((it) => ({ it, a: it.mede(k) })).filter((e) => e.a > 0);

@@ -4,7 +4,7 @@
 
   /* campos reutilizáveis (shared = lembrados ao trocar de modelo) */
   const F = {
-    igreja: { id: 'igreja', label: 'Nome da igreja', def: 'Igreja Evangélica Assembleia de Deus', max: 44, shared: true },
+    igreja: { id: 'igreja', label: 'Nome da igreja', def: 'Igreja Evangélica Assembleia de Deus Maravilha SC', max: 60, shared: true },
     endereco: { id: 'endereco', label: 'Endereço ou local', def: 'Rua da Promessa, 000 - Centro', max: 52, shared: true },
     data: { id: 'data', label: 'Data do evento', type: 'date', def: U.nextSunday(), shared: true },
     hora: { id: 'hora', label: 'Horário', type: 'time', def: '19:30', shared: true },
@@ -82,7 +82,7 @@
     }
     g.globalAlpha = a == null ? 1 : a;
     g.font = `700 ${R * 0.28}px "Cinzel", serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText('N', x, y - R * 1.3);
+    Engine.escreve(g, 'fill', 'N', x, y - R * 1.3);
     g.restore();
   }
 

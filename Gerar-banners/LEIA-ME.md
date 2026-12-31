@@ -1,8 +1,9 @@
 # Painel de Banners para a Assembleia de Deus
 
-Site estático, sem servidor e sem cadastro. A pessoa escolhe um dos 52 modelos, troca os textos e
-baixa o banner em alta resolução. São 30 modelos com fotos, refeitos a partir das artes da pasta `referencias/`, e 22 com cenas
-realistas, sem pessoas. Todos saem no tamanho do status, do feed e quadrado. As fotos ficam no aparelho.
+Site estático, sem servidor e sem cadastro. A pessoa escolhe um dos 82 modelos, troca os textos e
+baixa o banner em alta resolução. São 55 modelos com fotos (30 refeitos a partir das artes da pasta `referencias/` e 25 novos) e 27
+com cenas realistas, sem pessoas. Toda categoria tem pelo menos sete modelos. Todos saem no tamanho do status, do feed e quadrado.
+As fotos ficam no aparelho.
 
 ## Como abrir
 
@@ -24,12 +25,14 @@ não precisam ser publicadas.
 | `js/palco3d.js` | Vitrine 3D do topo (WebGL, sem biblioteca). Sem 3D no aparelho, entra uma versão mais simples |
 | `js/engine.js` | Motor que desenha o banner em camadas: fundo, textos, pessoas e efeitos |
 | `js/core.js` | Campos do formulário e peças de desenho usadas por vários modelos |
-| `js/fotos1.js`, `fotos2.js`, `fotos3.js` | Os 30 modelos com fotos |
-| `js/moldes.js` | Lugar e tamanho exatos de cada pessoa em cada modelo, medidos nas artes de referência |
+| `js/fotos1.js` a `fotos4.js` | Os 55 modelos com fotos. Os 25 da versão 7 estão no `fotos4.js` |
+| `js/moldes.js` | Lugar e tamanho exatos de cada pessoa em cada modelo, medidos nas imagens do modelo |
 | `js/gente.js` | Encaixa a foto enviada no molde, desenha os títulos e ajusta o banner ao feed e ao quadrado |
 | `js/rosto.js` | Acha o rosto na foto, no próprio aparelho e sem internet (pico.js, licença MIT) |
-| `js/enfeites.js` | Nome da igreja com o símbolo e peças de letra usadas por vários modelos |
-| `js/templates4.js`, `templates5.js` | Os 22 modelos com cenas realistas, sem pessoas |
+| `js/enfeites.js` | Nome da igreja e peças de letra usadas por vários modelos |
+| `js/selo.js` | A logo no canto de cima e a regra que não deixa nada ficar embaixo dela |
+| `js/selo-dados.js`, `assets/logo/` | A logo recortada rente às letras: tamanho grande, pequenos (letras claras e escuras) e ícone da aba. O arquivo original está em `design/logo/` |
+| `js/templates4.js` a `templates6.js` | Os 27 modelos com cenas realistas, sem pessoas. O `templates6.js` usa fotografias de paisagem e de ambiente |
 | `js/cenas.js` | Carrega as imagens, aplica a cor escolhida, as letras do título e o encaixe dos textos |
 | `js/desenhos.js` | Linha de data e hora, símbolos e itens que a pessoa adiciona |
 | `assets/fontes/` | As letras, guardadas junto do site (licença OFL, ver `CREDITOS.md` da pasta) |
@@ -55,13 +58,40 @@ Ao receber uma foto, o painel tira o fundo, acha o rosto e coloca esse rosto no 
 Foto de casal ou de equipe ocupa o espaço do grupo inteiro. Se quiser outro enquadramento, arraste a pessoa no banner ou use os botões de tamanho.
 Foto da cintura para cima encaixa melhor: retrato só do rosto deixa a parte de baixo do banner sem corpo.
 
-## Nome e símbolo da igreja
+## Logo e nome da igreja
 
-Sem logo, o nome sai com uma Bíblia e uma chama ao lado, desenhadas para este projeto. Em "Minha igreja" dá para enviar a logo ou desligar o símbolo.
+A logo da Igreja Evangélica Assembleia de Deus Maravilha SC já vem no sistema. Ela aparece em círculo no canto de cima, à esquerda, nos 82 modelos e
+nos três formatos, e também no topo do site, na tela de carregamento e no ícone da aba.
+
+É a logo original, solta sobre o banner, sem círculo nem borda atrás. As letras em volta dela são brancas no arquivo e sumiriam em fundo claro; por isso o
+motor olha a cor do fundo naquele canto e usa letras brancas no escuro e azul-escuras no claro. O desenho e as cores do símbolo não mudam. O tamanho e a
+distância da borda em cada formato ficam na linha `LADO` de `js/selo.js`.
+
+- **Tirar de um banner só:** em Textos, no grupo Igreja, desligue "Mostrar a logo neste banner".
+- **Trocar ou remover de todos:** botão "Minha igreja". A logo nova também entra em círculo. "Voltar à logo da igreja" traz a original de volta.
+- **Nada embaixo da logo:** depois de desenhar, o motor confere se algum texto ou rosto ficou embaixo do selo. Se ficou, passa o título para o lado, desce
+  o bloco ou diminui o grupo de pessoas, e desenha de novo. Vale também para os textos que a pessoa escrever (`js/selo.js`).
+
+O nome escrito no banner é "Igreja Evangélica Assembleia de Deus Maravilha SC" e pode ser mudado em "Minha igreja". Sem logo, os 52 primeiros modelos
+mostram a Bíblia com a chama ao lado do nome, e dá para desligar esse símbolo.
+
+## Cores da igreja no site
+
+As cores da logo aparecem só em detalhe: azul no que está escolhido ou em foco, amarelo no aviso, vermelho no favorito e um traço fino com as três na
+faixa da igreja. Os botões de ação continuam pretos. Os tons ficam no começo de `css/app.css` (`--folha`, `--azul`, `--ceu`, `--chama`, `--brasa`).
+O azul, o amarelo e o vermelho da logo também estão entre as opções de "Cor principal" do banner.
 
 ## Letra do título
 
 Nos modelos sem pessoas, a última etapa traz "Letra do título": Forte, Clássica, Elegante e Moderna. As quatro ficam em `VOZES`, em `js/cenas.js`.
+
+## Letras dos modelos
+
+São sete famílias principais, na proporção original: Anton nos títulos fortes, DM Serif Display e Gloock nos elegantes, Montserrat e
+Barlow Condensed nos textos, Allura e Playball nas linhas em letra de mão. A palavra do título usa uma letra só, sempre inteira dentro do banner.
+
+Em computadores com a suavização de letras do Windows desligada, o navegador desenha texto com degraus. O painel percebe isso e desenha as
+letras dos banners maiores, reduzindo depois, então a prévia e o arquivo baixado saem lisos (`escreve`, em `js/engine.js`).
 
 ## Criar ou ajustar um modelo
 
@@ -76,13 +106,15 @@ Só nos modelos com fotos:
 
 - `z` diz a altura de cada parte no 9:16 (`topo`, `titulo`, `pe`). No feed e no quadrado, o painel encolhe e reposiciona cada parte sem cobrir os rostos.
 - `r.zona('titulo', () => {...})` desenha uma parte. `r.gente(['p2', 'p1'])` desenha as pessoas, de trás para a frente.
+- `z.esq: 80` mantém a margem esquerda do texto nos outros formatos, e `z.folga` diz quanto do corpo aparece abaixo do queixo no feed e no quadrado.
 - `some: [y0, y1]` em cada foto é a faixa em que o corpo desaparece atrás do título.
 - `grupo: true` é para foto de casal ou de equipe.
-- `r.bloco(texto, [x0, y0, x1, y1], {...})` faz o título preencher exatamente aquela caixa.
+- `r.bloco(texto, [x0, y0, x1, y1], {...})` põe o título no maior tamanho que cabe naquela caixa, sem esticar a letra (o ajuste de largura é de no máximo 5%).
 
 Só nos modelos sem pessoas:
 
-- `cena: 'nome'` diz qual imagem de `assets/cenas/` o modelo usa. A imagem é quadrada; o banner mostra o miolo dela no status e ela inteira no quadrado.
+- `cena: 'nome'` diz qual imagem de `assets/cenas/` o modelo usa. Nos modelos de `templates4.js` e `templates5.js` ela é quadrada e entra com `r.cena`. Nos de
+  `templates6.js` ela é vertical, com 2160 por 3840, e entra com `r.fundo({ ay })`, em que `ay` diz a parte visível no feed e no quadrado (0 é o topo, 1 é a base).
 - `r.cena('nome', { dx, dy, zoom, tom, guarda })` desenha o fundo. `dx` e `dy` deslocam a imagem, `tom` é a força da cor que a
   pessoa escolhe e `guarda` marca o objeto que mantém a cor real.
 - `r.sombra(de, até, força)` escurece uma faixa para o texto ficar legível. Os valores são frações da altura.
@@ -112,13 +144,14 @@ Se o site for vendido ou virar produto fechado, confira a licença antes ou cont
 
 ## Cenas realistas
 
-As imagens de `assets/cenas/` foram modeladas e renderizadas em 3D (Blender) para este projeto. Não são fotos de banco nem
-cópia de trabalho de outra pessoa. As texturas e a iluminação vieram de acervos livres, listados em `assets/cenas/CREDITOS.md`.
+Os 22 primeiros modelos sem pessoas usam cenas modeladas e renderizadas em 3D (Blender) para este projeto. Os 30 da versão 7 usam
+imagens geradas por IA para este projeto. Nenhuma é foto de banco nem cópia de trabalho de outra pessoa. A origem de cada uma está em `assets/cenas/CREDITOS.md`.
 
 Para trocar uma cena por uma foto da igreja: salve a foto quadrada, com 1440 por 1440, em `.webp` e com o mesmo nome. Faça outra com
 800 por 800 e o nome terminando em `-p`. Para abrir com dois cliques, o arquivo `.js` de mesmo nome também precisa ser refeito.
 
 ## Pessoas de exemplo
 
-As pessoas que aparecem antes do envio das fotos saíram das artes da pasta `referencias/`, marcadas como feitas com IA.
-Elas aparecem só na prévia, nunca no arquivo baixado. A origem de cada imagem está em `assets/cenas/CREDITOS.md`.
+Nos 30 primeiros modelos com foto, as pessoas que aparecem antes do envio saíram das artes da pasta `referencias/`, marcadas como feitas com IA.
+Nos 25 da versão 7, elas foram geradas por IA só com texto, sem partir da foto de ninguém: são pessoas que não existem.
+Todas aparecem só na prévia, nunca no arquivo baixado. A origem de cada imagem está em `assets/cenas/CREDITOS.md`.

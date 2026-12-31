@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f8f8f7">
 <title>Painel de Banners para a Assembleia de Deus</title>
 <meta name="description" content="Banners para os cultos da Assembleia de Deus, com as suas fotos ou com cenas prontas: escolha um modelo, troque os textos e baixe pronto para o WhatsApp.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 5c3 7 10 11 10 20a10 10 0 0 1-20 0c0-4 2-7 4-10 1 3 2 5 5 5-1-5-1-10 1-15z' fill='%23f08a1c'/%3E%3Cpath d='M4 34l26 6v18L4 51z' fill='%230f6b4a'/%3E%3Cpath d='M60 34l-26 6v18l26-7z' fill='%232fa571'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="assets/logo/icone.png">
 <link rel="stylesheet" href="assets/fontes/fontes.css">
 <link rel="stylesheet" href="css/app.css">
 </head>
@@ -38,14 +38,13 @@
   <symbol id="i-texto" viewBox="0 0 24 24"><path d="M5 7.5V5h14v2.5M12 5v14M9 19h6"/></symbol>
   <symbol id="i-selo" viewBox="0 0 24 24"><rect x="3" y="7.5" width="18" height="9" rx="4.5"/><path d="M8 12h8"/></symbol>
   <symbol id="i-simbolo" viewBox="0 0 24 24"><path d="M12 3.5c.6 5.2 3.3 7.9 8.5 8.5-5.2.6-7.9 3.3-8.5 8.5-.6-5.2-3.3-7.9-8.5-8.5 5.2-.6 7.9-3.3 8.5-8.5z"/></symbol>
-  <symbol id="i-marca" viewBox="0 0 64 64"><path d="M32 5c3 7 10 11 10 20a10 10 0 0 1-20 0c0-4 2-7 4-10 1 3 2 5 5 5-1-5-1-10 1-15z" fill="#f08a1c" stroke="none"/><path d="M32 20c2 3 4.4 5 4.4 8.6a4.4 4.4 0 0 1-8.8 0c0-2 .9-3.1 2.2-4.4.4 1.3 1 1.8 2.2 1.8-.6-2-.5-4 0-6z" fill="#ffd45a" stroke="none"/><path d="M4 34l26 6v18L4 51z" fill="#0f6b4a" stroke="none"/><path d="M60 34l-26 6v18l26-7z" fill="#2fa571" stroke="none"/></symbol>
 </svg>
 
 <a class="pular" href="#modelos">Ir para os modelos</a>
 
 <div class="casca" id="casca">
   <header class="topo">
-    <a class="marca" href="./" id="marca"><svg class="simbolo" aria-hidden="true"><use href="#i-marca"/></svg><span>Painel de Banners</span></a>
+    <a class="marca" href="./" id="marca"><img class="simbolo" src="assets/logo/selo-igreja-escuro-p.webp" width="60" height="60" alt="Igreja Evangélica Assembleia de Deus Maravilha SC"><span>Painel de Banners<small>Assembleia de Deus Maravilha SC</small></span></a>
     <nav class="menu" id="menu" aria-label="Principal">
       <button type="button" data-ir="inicio" aria-current="page">Modelos</button>
       <button type="button" data-ir="favoritos">Favoritos<i class="qtd" id="nFav" hidden></i></button>
@@ -106,9 +105,9 @@
     </section>
 
     <section class="igreja-cta" id="blocoIgreja" aria-labelledby="tituloIgreja">
-      <h2 id="tituloIgreja">O nome da sua igreja em todos os banners</h2>
-      <p>Preencha uma vez o nome, o endereço e a logo. Eles entram sozinhos em cada modelo.</p>
-      <button type="button" class="bt branco" data-ir="igreja">Colocar nome e logo</button>
+      <h2 id="tituloIgreja">A logo da igreja em todos os banners</h2>
+      <p>A logo e o nome já entram sozinhos em cada modelo. Preencha uma vez o endereço e ele também passa a sair em todos.</p>
+      <button type="button" class="bt branco" data-ir="igreja">Ver os dados da igreja</button>
     </section>
   </main>
 
@@ -119,7 +118,7 @@
 </div>
 
 <nav class="flutua" id="flutua" aria-label="Atalhos">
-  <button type="button" class="fl-marca" data-ir="topo" aria-label="Voltar ao início"><svg class="simbolo" aria-hidden="true"><use href="#i-marca"/></svg></button>
+  <button type="button" class="fl-marca" data-ir="topo" aria-label="Voltar ao início"><img class="simbolo" src="assets/logo/selo-igreja-p.webp" width="38" height="38" alt=""></button>
   <button type="button" data-ir="inicio"><svg class="ic" aria-hidden="true"><use href="#i-casa"/></svg><span>Modelos</span></button>
   <button type="button" data-ir="favoritos"><svg class="ic" aria-hidden="true"><use href="#i-coracao"/></svg><span>Favoritos</span><i class="qtd" hidden></i></button>
   <button type="button" data-ir="recentes"><svg class="ic" aria-hidden="true"><use href="#i-relogio"/></svg><span>Recentes</span><i class="qtd" hidden></i></button>
@@ -175,17 +174,16 @@
   <form method="dialog" id="formIgreja">
     <div class="jan-topo"><h2 id="dlgIgrejaT">Minha igreja</h2><button type="button" class="mini-bt" data-fecha aria-label="Fechar"><svg class="ic" aria-hidden="true"><use href="#i-fechar"/></svg></button></div>
     <p class="jan-apoio">Preencha uma vez. O nome, o endereço e a logo entram sozinhos em todos os modelos.</p>
-    <div class="campo"><label for="igNome">Nome da igreja</label><input id="igNome" type="text" maxlength="44" autocomplete="organization" placeholder="Igreja Evangélica Assembleia de Deus"></div>
+    <div class="campo"><label for="igNome">Nome da igreja</label><input id="igNome" type="text" maxlength="60" autocomplete="organization" placeholder="Igreja Evangélica Assembleia de Deus Maravilha SC"></div>
     <div class="campo"><label for="igEnd">Endereço ou local</label><input id="igEnd" type="text" maxlength="52" autocomplete="street-address" placeholder="Rua da Promessa, 000, Centro"></div>
     <div class="logo-linha">
       <canvas id="igLogo" width="144" height="144" aria-hidden="true"></canvas>
       <div>
-        <b>Logo</b><small id="igLogoEst">Opcional. Sem ela, entra a Bíblia com a chama.</small>
-        <div class="linha"><label class="bt claro curto">Escolher logo<input type="file" accept="image/*" class="oculto" id="igArquivo"></label><button type="button" class="bt fio curto" id="igTira" hidden>Remover</button></div>
+        <b>Logo</b><small id="igLogoEst">Aparece em círculo, no canto de cima de cada banner.</small>
+        <div class="linha"><label class="bt claro curto">Trocar logo<input type="file" accept="image/*" class="oculto" id="igArquivo"></label><button type="button" class="bt fio curto" id="igTira" hidden>Remover</button><button type="button" class="bt fio curto" id="igVolta" hidden>Voltar à logo da igreja</button></div>
       </div>
     </div>
     <label class="chave" id="igSimboloL"><input type="checkbox" id="igSimbolo"><span>Mostrar a Bíblia com a chama ao lado do nome</span></label>
-    <label class="chave"><input type="checkbox" id="igMono"><span>Logo em uma cor só, para combinar com cada arte</span></label>
     <div class="jan-pe"><button type="submit" class="bt verde" id="igSalvar">Salvar</button></div>
   </form>
 </dialog>
@@ -211,7 +209,7 @@
   <button type="button" class="mini-bt canto" data-fecha aria-label="Fechar"><svg class="ic" aria-hidden="true"><use href="#i-fechar"/></svg></button>
 </dialog>
 
-<div class="espera" id="espera" role="status" hidden><svg class="simbolo" aria-hidden="true"><use href="#i-marca"/></svg><p id="esperaTxt"></p></div>
+<div class="espera" id="espera" role="status" hidden><img class="simbolo" src="assets/logo/selo-igreja-p.webp" width="96" height="96" alt=""><p id="esperaTxt"></p></div>
 <div class="aviso" id="aviso" role="status"><span id="avisoTxt"></span><button type="button" id="avisoBt" hidden></button></div>
 
 <script src="js/util.js"></script>
@@ -223,9 +221,13 @@
 <script src="js/moldes.js"></script>
 <script src="js/gente.js"></script>
 <script src="js/enfeites.js"></script>
+<script src="js/selo-dados.js"></script>
+<script src="js/selo.js"></script>
+<script src="js/fotos4.js"></script>
 <script src="js/fotos1.js"></script>
 <script src="js/fotos2.js"></script>
 <script src="js/fotos3.js"></script>
+<script src="js/templates6.js"></script>
 <script src="js/templates4.js"></script>
 <script src="js/templates5.js"></script>
 <script src="js/cutout.js"></script>

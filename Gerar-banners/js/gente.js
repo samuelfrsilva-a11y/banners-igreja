@@ -53,35 +53,64 @@
   const MARGEM = { feed: [52, 50], square: [40, 40] };
   function planeja(r) {
     const tpl = r.tpl, fmt = r.H > 1500 ? 'story' : r.H < 1200 ? 'square' : 'feed';
-    if (fmt === 'story' || !tpl.z) return {};
-    const z = tpl.z, [mt, mb] = MARGEM[fmt], fixo = (z[fmt] || {}), kt = fixo.k || (fmt === 'feed' ? 0.86 : 0.74), H = r.H, out = {};
+    const as = r.folgaSelo; // espaço aberto para o selo da igreja: topo desce, grupo de pessoas diminui
+    if (fmt === 'story' || !tpl.z) return as ? planejaSelo(r, tpl.z || {}, as) : {};
+    const z = tpl.z, sl = r.temSelo && r.temSelo() && (tpl.selos || {})[fmt], [m0, mb] = MARGEM[fmt], mt = m0 + (as && z.topo ? as.topo : 0), fixo = Object.assign({}, z[fmt], sl), kt = fixo.k || (fmt === 'feed' ? 0.86 : 0.74), H = r.H, out = {};
     const tam = (n) => (z[n] ? (z[n][1] - z[n][0]) * kt : 0), vao = fmt === 'feed' ? 26 : 18;
     let base = H - mb;
     ['pe', 'titulo'].forEach((n) => { if (!z[n]) return; const y0 = base - tam(n); out[n] = { k: kt, dx: 0, dy: y0 - z[n][0] * kt }; base = y0 - (n === 'pe' && z.titulo ? Math.min(vao, z.pe[0] - z.titulo[1]) : 0); });
     let teto = mt;
     if (z.topo) { out.topo = { k: kt, dx: 0, dy: mt - z.topo[0] * kt }; teto = mt + tam('topo') + 8; }
+    if (as && as.lado) { out.topo = passaAoLado(z, as.lado, mt); teto = out.topo.dy + z.topo[1] * as.lado.k + 8; }
     const M = MOLDES[tpl.id];
     if (M) {
       const f = (z.quem || Object.keys(M.p)).map((id) => M.p[id].f), alto = z.alto || Math.min(...f.map((q) => q[1] - q[2] * 0.92)), queixo = Math.max(...f.map((q) => q[1] + q[2] * 0.66));
       const livre = base - teto, folga = z.folga ? z.folga[fmt] : Math.min(z.titulo ? z.titulo[0] - queixo : 60, fmt === 'feed' ? 70 : 34), sobe = (z.sobe || 0) * kt;
       const k = lim((livre - folga + sobe) / (queixo - alto), 0.5, 1), dy = base - folga - queixo * k;
-      out.gente = { k, dx: 0, dy };
+      out.gente = as && as.gente < 1 ? encolhe({ k, dx: 0, dy }, queixo, as.gente) : { k, dx: 0, dy };
     }
+    if (as && as.topo && z.selo === 'desce') { const k = kt * 0.81; out.topo = { k, dx: 0, dy: mt - z.topo[0] * k }; } // título à esquerda e pessoa à direita: menor, para um não entrar no outro
+    /* texto alinhado à esquerda: a margem continua a mesma depois de encolher */
+    if (z.esq) ['topo', 'titulo', 'pe'].forEach((n) => { const q = out[n]; if (q && !(n === 'topo' && as && as.lado)) q.dx = z.esq - (BW / 2 * (1 - q.k) + z.esq * q.k); });
     /* o corpo some na mesma distância do título que no 9:16 */
     const passo = (n) => fixo[n] && Array.isArray(fixo[n]) ? { k: fixo[n][0], dx: fixo[n][1], dy: fixo[n][2] } : out[n];
     const tt = z.titulo && passo('titulo'), gg = passo('gente');
     if (tt && gg && !z.solto) { const y = (z.titulo[0] * tt.k + tt.dy - gg.dy) / gg.k; out.some = { de: z.titulo[0], para: y, k: tt.k / gg.k }; }
-    Object.keys(fixo).forEach((n) => { if (Array.isArray(fixo[n])) out[n] = { k: fixo[n][0], dx: fixo[n][1], dy: fixo[n][2] }; });
+    Object.keys(fixo).forEach((n) => { if (Array.isArray(fixo[n])) out[n] = { k: fixo[n][0], dx: fixo[n][1], dy: fixo[n][2] + (n === 'topo' && as ? as.topo : 0) }; });
+    if (as && as.gente < 1 && fixo.gente && M) out.gente = encolhe(out.gente, Math.max(...Object.values(M.p).map((q) => q.f[1] + q.f[2] * 0.66)), as.gente);
+    return out;
+  }
+  /* diminui o grupo sem tirar o queixo do lugar: as cabeças descem e o corpo continua encostado no título */
+  function encolhe(q, queixo, kg) { q = q || { k: 1, dx: 0, dy: 0 }; const c = queixo * q.k + q.dy; return { k: q.k * kg, dx: q.dx, dy: c - queixo * q.k * kg }; }
+  /* bloco do alto ao lado do selo; se for mais baixo que ele, fica na altura do centro */
+  function passaAoLado(z, l, y) {
+    const w = (l.x1 - l.x0) * l.k, x = Math.max(l.ini, z.esq ? 0 : 540 - w / 2), alt = (z.topo[1] - z.topo[0]) * l.k;
+    return { k: l.k, dx: x - l.x0 * l.k - (BW / 2) * (1 - l.k), dy: Math.max(y == null ? 0 : y, l.meio - alt / 2) - z.topo[0] * l.k };
+  }
+  function planejaSelo(r, z, as) {
+    const M = MOLDES[r.tpl.id], out = {}, sl = ((r.tpl.selos || {}).story || {}).gente; let kg = as.gente;
+    if (z.topo) out.topo = as.lado ? passaAoLado(z, as.lado) : { k: 1, dx: 0, dy: as.topo };
+    if (M) {
+      const f = (z.quem || Object.keys(M.p)).map((id) => M.p[id].f), alto = z.alto || Math.min(...f.map((q) => q[1] - q[2] * 0.92)), queixo = Math.max(...f.map((q) => q[1] + q[2] * 0.66));
+      /* com o título embaixo, o queixo fica no lugar; com o título em cima, quem fica no lugar é a base do corpo */
+      const pino = z.titulo || !z.pe ? queixo : z.pe[0];
+      if (z.topo) kg = Math.min(kg, 1 - Math.max(0, as.topo - Math.max(0, alto - z.topo[1] - 16)) / (pino - alto));
+      kg = lim(kg, 0.6, 1);
+      if (sl) out.gente = { k: sl[0], dx: sl[1], dy: sl[2] };
+      else if (kg < 1) { out.gente = encolhe(null, pino, kg); if (z.titulo && !z.solto) out.some = { de: z.titulo[0], para: (z.titulo[0] - out.gente.dy) / kg, k: 1 / kg }; }
+    }
+    if (out.gente) ['topo', 'titulo', 'pe'].forEach((n) => { if (z[n] && !out[n]) out[n] = { k: 1, dx: 0, dy: 0 }; });
     return out;
   }
   R.prototype.zona = function (nome, fn) {
     if (!this.plano) this.plano = planeja(this);
-    const z = this.plano[nome];
-    if (!z) return fn();
+    const z = this.plano[nome], zn = this.zn;
+    this.zn = nome;
+    if (!z) { try { return fn(); } finally { this.zn = zn; } }
     const g = this.ctx, antes = this.zt;
     g.save(); g.transform(z.k, 0, 0, z.k, BW / 2 * (1 - z.k) + z.dx, z.dy);
     this.zt = { nome, k: z.k, x: BW / 2 * (1 - z.k) + z.dx, y: z.dy };
-    try { fn(); } finally { this.zt = antes; g.restore(); }
+    try { fn(); } finally { this.zt = antes; this.zn = zn; g.restore(); }
   };
   /* leva uma medida da parte para a posição real no banner */
   R.prototype.real = function (b) { const z = this.zt; return z ? { x: b.x * z.k + z.x, y: b.y * z.k + z.y, w: b.w * z.k, h: b.h * z.k } : b; };
@@ -191,9 +220,12 @@
     const k = font + weight;
     if (altura.has(k)) return altura.get(k);
     const g = r.ctx; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.font = `${weight} 200px "${font}"`; const a = g.measureText('H').actualBoundingBoxAscent / 200; g.restore();
-    if (document.fonts.check(`${weight} 48px "${font}"`)) altura.set(k, a || 0.7);
+    /* só guarda a medida depois que a letra chegou; antes disso o navegador mede uma letra provisória */
+    let veio = false; document.fonts.forEach((f) => { if (f.status === 'loaded' && f.family.replace(/["']/g, '') === font) veio = true; });
+    if (veio) altura.set(k, a || 0.7);
     return a || 0.7;
   }
+  R.prototype.capDe = function (font, weight) { return capDe(this, font, weight || 400); };
   /* preenche uma caixa com o texto: [x0, y0 (topo da maiúscula), x1, y1 (base)].
      A largura se ajusta dentro do limite; texto comprido demais diminui por igual, sem deformar */
   R.prototype.bloco = function (str, cx, o) {
@@ -201,7 +233,7 @@
     str = o.upper === false ? String(str) : String(str).toUpperCase();
     const g = this.ctx, [x0, y0, x1, y1] = cx, w = x1 - x0, h = y1 - y0, wt = o.weight || 400, cap = capDe(this, o.font, wt), al = o.align || 'center';
     let size = h / cap; const nat = this.measure(str, { font: o.font, weight: wt, size, ls: (o.ls || 0) * size, upper: false });
-    let kx = w / nat; const mn = o.min || 0.78, mx = o.max || 1.12;
+    let kx = w / nat; const mn = 0.95, mx = 1.05; /* a letra fica na proporção em que foi desenhada: no máximo 5% de ajuste */
     if (kx > mx) kx = mx; else if (kx < mn) { size *= kx / mn; kx = mn; }
     const hh = size * cap, larg = this.measure(str, { font: o.font, weight: wt, size, ls: (o.ls || 0) * size, upper: false }) * kx;
     const X = al === 'left' ? x0 : al === 'right' ? x1 : (x0 + x1) / 2, Y = o.apoio === 'topo' ? y0 + hh / 2 : o.apoio === 'meio' ? (y0 + y1) / 2 : y1 - hh / 2;
@@ -228,7 +260,7 @@
     if (o.depois) { q.save(); q.setTransform(k, 0, 0, k, -o.x0 * k, -dy0 * k); o.depois(q); q.restore(); }
     g.save(); if (o.sombra) { g.shadowColor = o.sombra.c; g.shadowBlur = o.sombra.b * this.s; g.shadowOffsetY = (o.sombra.y || 0) * this.s; } g.drawImage(cima, o.x0, dy0, cima.width / k, cima.height / k); g.restore();
     const c = this.real({ x: m.x0 + o.x0, y: mnY, w: m.w, h: mxY - mnY });
-    if (!o.deco) this.trects.push({ x0: c.x, y0: c.y, x1: c.x + c.w, y1: c.y + c.h, f: o.field || null, txt: str, size: m.size * 0.7, seq: this.seq++ });
+    if (!o.deco) this.trects.push({ x0: c.x, y0: c.y, x1: c.x + c.w, y1: c.y + c.h, f: o.field || null, txt: str, size: m.size * 0.7, z: this.zn || null, seq: this.seq++ });
     return m;
   };
   /* desgaste de impressão: tira pontinhos e manchas da tinta */

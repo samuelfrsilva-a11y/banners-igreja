@@ -23,6 +23,20 @@ O fogo foi simulado para esta cena.
 - As pessoas de exemplo aparecem só na prévia. Elas nunca entram no arquivo baixado.
 - Antes de vender o painel ou usar essas imagens em outro produto, confira as regras do programa de IA que criou as artes.
 
+## Modelos da versão 7
+
+São as imagens `f-*` e `g-*` dos modelos de `js/fotos4.js` e `js/templates6.js`.
+
+| O que | Como foi feito | Licença |
+|---|---|---|
+| Pessoas de exemplo e cenários | Gerados por IA para este projeto, em 24/12/2026, com o modelo aberto FLUX.2 [klein] 4B, da Black Forest Labs | Apache 2.0, que permite uso comercial |
+| Paredes de estúdio (Novo trimestre, Vem pra EBD, Meditai, Novo horário, Pedidos de oração) | Calculadas em código para este projeto | Do projeto |
+
+- As pessoas não existem. Foram criadas a partir de descrições em texto (idade, roupa, expressão), sem foto de referência e sem citar o nome de ninguém.
+- Nenhuma imagem veio de banco de fotos, de rede social ou de site de terceiros.
+- A lei brasileira ainda não trata em detalhe de imagem feita por IA. Para uso em produto vendido em grande escala, vale confirmar com um advogado.
+- Ao publicar o banner, use a foto real de quem vai pregar ou cantar. As pessoas de exemplo não entram no arquivo baixado.
+
 ## Símbolo da igreja
 
 A Bíblia com a chama foi desenhada para este projeto. Não é o emblema oficial de nenhuma convenção da Assembleia de Deus.

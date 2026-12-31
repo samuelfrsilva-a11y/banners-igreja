@@ -9,12 +9,13 @@
   const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const limita = (v, a, b) => Math.max(a, Math.min(b, v));
   const novo = (tag, classe, conteudo) => { const e = document.createElement(tag); if (classe) e.className = classe; if (conteudo != null) e.innerHTML = conteudo; return e; };
+  if (!Engine.letraLisa()) document.documentElement.classList.add('sem-suave');
   const tem = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const guarda = {
     ler(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
     gravar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sem armazenamento */ } },
   };
-  const CORES = ['#d9402f', '#f07a1c', '#f2c230', '#2fa35b', '#14a39a', '#2f6fe4', '#6b3fd1', '#c43d8e', '#7a4a30', '#2b2f38'];
+  const CORES = ['#d24646', '#f07a1c', '#fad21e', '#2fa35b', '#14a39a', '#0a86d2', '#6b3fd1', '#c43d8e', '#7a4a30', '#2b2f38'];
   const SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
   const SEMANA_CURTA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
   const SEMANA_NOME = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
@@ -23,7 +24,7 @@
   /* ---------------- o que fica lembrado neste aparelho ---------------- */
   let compart = guarda.ler('gb.shared', {});
   let horas = guarda.ler('gb.horas', {});
-  let logoDados = guarda.ler('gb.logo', null), logoMono = guarda.ler('gb.logoMono', true), logoImg = null, comSimbolo = guarda.ler('gb.simbolo', true);
+  let logoDados = guarda.ler('gb.selo', SELO_PADRAO), logoImg = null, logoPronta = null, comSimbolo = guarda.ler('gb.simbolo', true);
   let favoritos = guarda.ler('gb.fav', []), recentes = guarda.ler('gb.recent', []);
   let rascunhos = new Set();
 
@@ -87,7 +88,7 @@
   /* nome, endereço e logo valem para todos os modelos, inclusive para um rascunho antigo */
   function porIgreja(st) {
     ['igreja', 'endereco'].forEach((k) => { if (k in st.vals && tem(compart, k)) st.vals[k] = compart[k]; });
-    st.logo = logoImg ? { img: logoImg, mono: logoMono, cache: {} } : null; st.simbolo = comSimbolo;
+    st.logo = logoImg ? logoPronta : null; st.simbolo = comSimbolo;
     return st;
   }
 
@@ -405,47 +406,48 @@
   function mostrarIgreja() {
     const nome = temIgreja() ? compart.igreja : '';
     $('#igrejaNome').textContent = nome || 'Minha igreja';
-    $('#tituloIgreja').textContent = nome || logoDados ? nome || 'Sua logo está em todos os banners' : 'O nome da sua igreja em todos os banners';
-    $('#igrejaSelo').innerHTML = logoDados ? `<img alt="" src="${logoDados}">` : ic('igreja');
+    $('#tituloIgreja').textContent = logoDados ? 'A logo da igreja em todos os banners' : 'O nome da igreja em todos os banners';
+    $('#igrejaSelo').classList.toggle('redondo', !!logoDados); $('#igrejaSelo').innerHTML = logoDados ? `<img alt="" src="${logoDados}">` : ic('igreja');
   }
   function desenharLogo(tela, dados) {
     const g = tela.getContext('2d'), W = tela.width, H = tela.height;
     g.clearRect(0, 0, W, H); tela.classList.toggle('sem', !dados);
     if (!dados) return;
     const im = new Image();
-    im.onload = () => { const k = Math.min((W * 0.8) / im.width, (H * 0.8) / im.height); g.clearRect(0, 0, W, H); g.drawImage(im, (W - im.width * k) / 2, (H - im.height * k) / 2, im.width * k, im.height * k); };
+    im.onload = () => { const k = Math.min(W / im.width, H / im.height); g.clearRect(0, 0, W, H); g.drawImage(Engine.logoNaCor({ img: im }, true), (W - im.width * k) / 2, (H - im.height * k) / 2, im.width * k, im.height * k); };
     im.src = dados;
   }
   function carregarLogo() {
-    if (!logoDados) { logoImg = null; return Promise.resolve(); }
-    return new Promise((res) => { const im = new Image(); im.onload = () => { logoImg = im; res(); }; im.onerror = () => { logoImg = null; res(); }; im.src = logoDados; });
+    if (!logoDados) { logoImg = logoPronta = null; return Promise.resolve(); }
+    return new Promise((res) => { const im = new Image(); im.onload = () => { logoImg = im; logoPronta = { img: im, cache: {} }; res(); }; im.onerror = () => { logoImg = logoPronta = null; res(); }; im.src = logoDados; });
   }
   let logoNova = null;
+  const logoPadrao = () => logoNova === SELO_PADRAO;
   function pintarLogoJanela() {
     desenharLogo($('#igLogo'), logoNova);
-    $('#igTira').hidden = !logoNova; $('#igMono').closest('label').hidden = !logoNova; $('#igSimboloL').hidden = !!logoNova;
-    $('#igLogoEst').textContent = logoNova ? 'É esta que aparece nos banners.' : 'Opcional. Sem ela, entra a Bíblia com a chama.';
+    $('#igTira').hidden = !logoNova; $('#igVolta').hidden = logoPadrao(); $('#igSimboloL').hidden = !!logoNova;
+    $('#igLogoEst').textContent = logoNova ? 'Aparece em círculo, no canto de cima de cada banner.' : 'Os banners saem sem logo.';
   }
   function abrirIgreja() {
-    $('#igNome').value = temIgreja() ? compart.igreja : '';
+    $('#igNome').value = compart.igreja || F.igreja.def;
     $('#igEnd').value = compart.endereco && compart.endereco !== F.endereco.def ? compart.endereco : '';
-    $('#igMono').checked = logoMono; $('#igSimbolo').checked = comSimbolo;
+    $('#igSimbolo').checked = comSimbolo;
     logoNova = logoDados; pintarLogoJanela();
     abrirJanela($('#dlgIgreja'));
     $('#igNome').focus();
   }
   async function salvarIgreja() {
     const nome = $('#igNome').value.trim(), end = $('#igEnd').value.trim();
-    if (nome) compart.igreja = nome; else delete compart.igreja;
+    if (nome && nome !== F.igreja.def) compart.igreja = nome; else delete compart.igreja;
     if (end) compart.endereco = end; else if (nome) compart.endereco = ''; else delete compart.endereco;
     guarda.gravar('gb.shared', compart);
-    logoDados = logoNova; guarda.gravar('gb.logo', logoDados);
-    logoMono = $('#igMono').checked; guarda.gravar('gb.logoMono', logoMono); comSimbolo = $('#igSimbolo').checked; guarda.gravar('gb.simbolo', comSimbolo);
+    logoDados = logoNova; guarda.gravar('gb.selo', logoPadrao() ? null : logoDados || '');
+    comSimbolo = $('#igSimbolo').checked; guarda.gravar('gb.simbolo', comSimbolo);
     await carregarLogo();
     mostrarIgreja();
     if (ativo) aplicarIgrejaNoAtivo();
     refazerMiniaturas();
-    if (nome) aviso(ativo ? 'Pronto, já está neste banner' : `Pronto! Os ${TEMPLATES.length} modelos já estão com o nome da sua igreja`);
+    if (nome) aviso(ativo ? 'Pronto, já está neste banner' : `Pronto! Os ${TEMPLATES.length} modelos já estão com os dados da igreja`);
   }
   function aplicarIgrejaNoAtivo() {
     porIgreja(ativo.st).cache.clear(); montarTextos(); mudou();
@@ -455,9 +457,10 @@
     $('#igArquivo').onchange = async (e) => {
       const f = e.target.files[0]; e.target.value = '';
       if (!f) return;
-      try { logoNova = (await Cutout.loadPhoto(f, 700)).toDataURL('image/png'); pintarLogoJanela(); } catch (err) { $('#igLogoEst').textContent = 'Não consegui abrir esse arquivo. Tente uma imagem PNG ou JPG.'; }
+      try { logoNova = Engine.fazSelo(await Cutout.loadPhoto(f, 1200)).toDataURL('image/png'); pintarLogoJanela(); } catch (err) { $('#igLogoEst').textContent = 'Não consegui abrir esse arquivo. Tente uma imagem PNG ou JPG.'; }
     };
     $('#igTira').onclick = () => { logoNova = null; pintarLogoJanela(); };
+    $('#igVolta').onclick = () => { logoNova = SELO_PADRAO; pintarLogoJanela(); };
   }
 
   /* ====================================================================
@@ -874,21 +877,22 @@
     if (tempo.length) { const g = grupo('Dia e horário'); tempo.forEach((x) => g.append(campo(x))); }
     const g = grupo('Igreja', 'O que você colocar aqui vale para todos os modelos.');
     lista.filter(ehIgreja).forEach((x) => g.append(campo(x)));
-    const l = novo('div', 'logo-linha', `<canvas width="144" height="144" aria-hidden="true"></canvas><div><b>Logo</b><small>${logoDados ? 'Aparece nos banners junto do nome.' : 'Opcional. Sem ela, entra a Bíblia com a chama.'}</small><button type="button" class="bt claro curto">${logoDados ? 'Trocar logo' : 'Colocar logo'}</button></div>`);
+    const l = novo('div', 'logo-linha', `<canvas width="144" height="144" aria-hidden="true"></canvas><div><b>Logo</b><small>${logoDados ? 'Em círculo, no canto de cima do banner.' : 'Os banners estão saindo sem logo.'}</small><button type="button" class="bt claro curto">${logoDados ? 'Trocar logo' : 'Colocar logo'}</button></div>`);
     $('button', l).onclick = abrirIgreja; desenharLogo($('canvas', l), logoDados); g.append(l);
+    if (logoDados) { const c = novo('label', 'chave', `<input type="checkbox" id="logoAqui"${ativo.st.oculto.includes('logo') ? '' : ' checked'}><span>Mostrar a logo neste banner</span>`); $('input', c).onchange = (e) => { const { st } = ativo; st.oculto = st.oculto.filter((x) => x !== 'logo').concat(e.target.checked ? [] : ['logo']); mudou(); }; g.append(c); }
     if (!tpl.photos.length) { const irmao = versaoDe(tpl); if (irmao) f.append(convite(irmao)); f.append(botaoZerar()); }
   }
 
   /* ---------------- o que a pessoa acrescenta: frase, selo ou símbolo ---------------- */
   const itemDe = (id) => ativo && ativo.st.extras.find((e) => e.id === id);
-  const CORES_ITEM = () => ['#ffffff', '#14201b', ativo.st.color, '#f2c230', '#d9402f', '#2f6fe4', '#2fa35b'].filter((c, i, a) => a.findIndex((x) => x.toLowerCase() === c.toLowerCase()) === i);
+  const CORES_ITEM = () => ['#ffffff', '#14201b', ativo.st.color, '#fad21e', '#d24646', '#0a86d2', '#2fa35b'].filter((c, i, a) => a.findIndex((x) => x.toLowerCase() === c.toLowerCase()) === i);
   /* faixa mais livre do banner, longe dos textos e dos rostos */
   function lugarLivre() {
     /* pouco desenho naquela faixa e nenhum texto, rosto ou item por perto */
     const w = 40, h = 80, a = Engine.mk(w, h), g = a.getContext('2d'), cinza = []; g.drawImage($('#previa'), 0, 0, w, h);
     const px = g.getImageData(0, 0, w, h).data; for (let i = 0; i < w * h; i++) cinza.push(px[i * 4] * 0.3 + px[i * 4 + 1] * 0.59 + px[i * 4 + 2] * 0.11);
     const mexido = (y) => { let n = 0, s1 = 0, s2 = 0; for (let j = Math.max(0, Math.round(y * h) - 3); j <= Math.min(h - 1, Math.round(y * h) + 3); j++) for (let i = 9; i < 31; i++) { const v = cinza[j * w + i]; n++; s1 += v; s2 += v * v; } return Math.sqrt(Math.max(0, s2 / n - (s1 / n) ** 2)); };
-    const ocupado = ultimo.trects.concat(ultimo.itens, ultimo.faces.map((c) => ({ y0: c.y, y1: c.y + c.h })));
+    const ocupado = ultimo.trects.concat(ultimo.itens, ultimo.faces.map((c) => ({ y0: c.y, y1: c.y + c.h })), ultimo.temSelo() ? [{ y0: 0, y1: ultimo.areaSelo().y + ultimo.areaSelo().d }] : []);
     let melhor = { y: 0.5, d: -1e9 };
     for (let y = 0.1; y <= 0.92; y += 0.02) {
       const Y = y * ultimo.H, vao = Math.min(...ocupado.map((r) => Math.max(r.y0 - Y, Y - r.y1, 0)), Y, ultimo.H - Y), d = Math.min(vao, 110) - mexido(y) * 2.2;
@@ -1211,8 +1215,7 @@
       const dito = SEMANA_NOME.findIndex((s) => new RegExp(`\\b${norm(s)}\\b`).test(frase));
       if (dito >= 0 && dito !== dia) l.push({ t: `O título diz ${SEMANA_NOME[dito]}, mas ${n} cai ${dia === 0 || dia === 6 ? 'num' : 'numa'} ${SEMANA_NOME[dia]}.`, b: 'Corrigir', fn: () => editarCampo('data') });
     }
-    if (usados.has('igreja') && v.igreja === F.igreja.def) l.push({ t: 'O nome da igreja ainda é o de exemplo.', b: 'Preencher', fn: abrirIgreja });
-    else if (usados.has('endereco') && v.endereco === F.endereco.def) l.push({ t: 'O endereço ainda é o de exemplo.', b: 'Preencher', fn: () => editarCampo('endereco') });
+    if (usados.has('endereco') && v.endereco === F.endereco.def) l.push({ t: 'O endereço ainda é o de exemplo.', b: 'Preencher', fn: () => editarCampo('endereco') });
     const nomes = tpl.photos.filter((p) => p.name && usados.has(p.id + '_name') && st.photos[p.id].hasPhoto && v[p.id + '_name'] === p.name);
     if (nomes.length) l.push({ t: nomes.length === 1 ? `Confira o nome de quem está na foto: ${nomes[0].label}.` : `Confira ${nomes.length} nomes que ainda são de exemplo.`, b: 'Conferir', fn: () => editarCampo(nomes[0].id + '_name') });
     return l;

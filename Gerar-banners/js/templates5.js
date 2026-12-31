@@ -55,7 +55,7 @@
     draw(r) {
       const f = forma(r), u = U_(f), H = f.H, cor = r.realce('#ffe0a6');
       r.cena('montes', { dy: por(f, 0.03, 0.05, 0.05), tom: 0.52 });
-      r.sombra(0.52, 0.19, 0.76, r.outraCor() ? r.escuro(12) : '#26294a'); r.sombra(0.7, 0.93, 0.82, r.outraCor() ? r.escuro(6) : '#160b10');
+      r.sombra(0.54, 0.2, 0.84, r.outraCor() ? r.escuro(12) : '#26294a'); r.sombra(0.7, 0.93, 0.82, r.outraCor() ? r.escuro(6) : '#160b10');
       const K = r.kit({ w: 940 });
       K.pilha([K.titulo('titulo', 176 * u, { voz: 'forte' }), K.titulo('sub', 54 * u, { voz: 'cursiva', cor, gap: 36 * u }), K.texto('frase', 40 * u, { gap: 48 * u, linhas: 2, w: 760, peso: 500 })], { y: H * por(f, 0.09, 0.07, 0.06), h: H * por(f, 0.26, 0.27, 0.28) });
       const B = r.kit({ w: 940 });
@@ -121,7 +121,7 @@
         g.restore();
       });
       const K = r.kit({ w: 940 }), topo = r.naCena(0.5, 0.39)[1], pe = r.naCena(0.5, 0.612)[1];
-      K.pilha([K.titulo('titulo', 176 * u, { voz: 'forte' })], { y: topo - 74 * u, ancora: 'bot', h: topo * 0.66 });
+      K.pilha([K.titulo('titulo', 176 * u, { voz: 'forte' })], { y: topo - 74 * u, ancora: 'bot', h: r.temSelo() ? Math.min(topo * 0.66, Math.max(56, topo - 74 * u - (r.v('titulo').length > 9 ? r.areaSelo().y + r.areaSelo().d + 22 : 0))) : topo * 0.66 });
       K.pilha([K.texto('frase1', 46 * u, { peso: 600 }), K.quando(50 * u, { cor, gap: 48 * u })], { y: pe + 84 * u, h: H * 0.16 });
       r.rodape({ cor2: '#dadde3' });
     },
@@ -156,7 +156,7 @@
         /* status: duas letras por linha; feed e quadrado: metade em cada linha */
         const col = por(f, p.length <= 3 ? 1 : 2, Math.max(2, Math.ceil(p.length / 2)), Math.max(2, Math.ceil(p.length / 2))), lin = [];
         for (let i = 0; i < p.length; i += col) lin.push(p.slice(i, i + col).join(''));
-        const y0 = H * por(f, 0.055, 0.06, 0.055), y1 = H * por(f, 0.735, 0.7, 0.68), gap = 40 * u, larg = Math.max(...lin.map((l) => r.measure(l, { font: v.font, weight: peso, size: 300 }))), alt = Math.min((y1 - y0 - gap * (lin.length - 1)) / lin.length, (952 / larg) * 300 * v.cap * 1.25), base = { font: v.font, weight: peso, size: 300 };
+        const y0 = Math.max(H * por(f, 0.055, 0.06, 0.055), r.temSelo() ? r.areaSelo().y + r.areaSelo().d + 28 : 0), y1 = H * por(f, 0.735, 0.7, 0.68), gap = 40 * u, larg = Math.max(...lin.map((l) => r.measure(l, { font: v.font, weight: peso, size: 300 }))), alt = Math.min((y1 - y0 - gap * (lin.length - 1)) / lin.length, (952 / larg) * 300 * v.cap * 1.25), base = { font: v.font, weight: peso, size: 300 };
         const pinta = (cc) => lin.forEach((l, i) => {
           const g = r.ctx, w = r.measure(l, base), sy = alt / (300 * v.cap), sx = Math.min(952 / w, sy * 1.12), y = y0 + (y1 - y0 - (alt * lin.length + gap * (lin.length - 1))) / 2 + i * (alt + gap) + alt / 2;
           g.save(); g.translate(540, y); g.scale(sx, sy); r.text(l, Object.assign({ x: 0, y: 0, color: cc, lh: 1, quebra: false, balance: false, hit: 'palavra' }, base)); g.restore();

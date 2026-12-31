@@ -40,7 +40,7 @@
     fields: [F.txt('titulo1', 'Título, linha 1', 'Quarta do', 18), F.txt('titulo2', 'Título, linha 2', 'Milagre', 16), F.txt('ref', 'Frase curta', 'Eis que diante de ti pus uma porta aberta', 48), F.data, F.hora, F.igreja, F.endereco],
     draw(r) {
       const f = forma(r), u = U_(f), H = f.H, cor = r.realce('#f6cf8f');
-      r.cena('porta', { dx: por(f, 0.035, 0.03, 0.03), dy: por(f, 0.05, 0.06, 0.07), tom: 0.8, guarda: [0.45, 0.54, 0.2, 0.27] });
+      r.cena('porta', { dx: por(f, 0.035, 0.03, 0.03), dy: por(f, 0.05, 0.06, 0.07) + (r.temSelo() && f.alto ? 0.035 : 0), tom: 0.8, guarda: [0.45, 0.54, 0.2, 0.27] });
       r.sombra(0.42, 0.03, 0.6); r.sombra(0.68, 0.85, 0.92);
       const K = r.kit({ w: 940 });
       K.pilha([K.titulo('titulo1', 62 * u, { voz: 'cursiva', cor }), K.titulo('titulo2', 196 * u, { voz: 'forte', gap: 34 * u }), K.texto('ref', 38 * u, { linhas: 2, w: 720, gap: 40 * u, peso: 500 })], { y: H * por(f, 0.065, 0.045, 0.04), h: H * por(f, 0.3, 0.315, 0.325) });
@@ -86,7 +86,8 @@
     fields: [F.txt('ano', 'Ano novo', '2027', 4), F.txt('titulo', 'Título', 'Culto da Virada', 24), F.data, F.hora, F.igreja, F.endereco],
     draw(r) {
       const f = forma(r), u = U_(f), H = f.H, ouro = r.realce('#edc274'), claro = r.outraCor() ? r.c.hsl(0, 60, 88) : '#fbe8c0', esc = r.outraCor() ? r.c.hsl(0, 62, 56) : '#c48f3c';
-      r.cena('relogio', { dy: por(f, -0.055, -0.07, -0.08), tom: 0.78, guarda: [0.5, 0.375, 0.29, 0.3] });
+      const s = r.temSelo(); // com o selo no canto, o relógio fica um pouco menor e mais baixo
+      r.cena('relogio', { zoom: s ? por(f, 0.93, 0.92, 0.92) : 1, dy: por(f, -0.055, -0.07, -0.08) + (s ? 0.008 : 0), tom: 0.78, guarda: [0.5, 0.375, 0.29, 0.3] });
       r.sombra(0.52, 0.72, 0.82, '#04050b');
       const K = r.kit({ w: 940 });
       K.pilha([K.titulo('ano', 178 * u, { voz: 'elegante', grad: [claro, ouro, esc] }), K.titulo('titulo', 58 * u, { voz: 'elegante', gap: 44 * u }), K.quando(46 * u, { cor: ouro, gap: 50 * u })], { y: H * por(f, 0.63, 0.61, 0.592), h: H * por(f, 0.225, 0.22, 0.225) });
